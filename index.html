@@ -896,7 +896,7 @@ function anRun(){
   C[st]++;return{n,st,pv,pc,dup}});
  AN.C=C;
 }
-const anPV=pk=>{const ki=Math.floor(pk/1e6),r=PM&&PM[KEC[ki]]&&PM[KEC[ki]][pk%1e6];return r?{nama:r[1],kel:r[0],kec:KEC[ki],ektp:r[9]}:null};
+const anPV=pk=>{const ki=Math.floor(pk/1e6),r=PM&&PM[KEC[ki]]&&PM[KEC[ki]][pk%1e6];return r?{nama:r[1],kel:r[0],kec:KEC[ki],ektp:r[9],r}:null};
 const anPC=(pc,q)=>pc?{no:pc.map(i=>i+1),ket:q.rows[pc[0]][18]||""}:null;
 function vAn(){
  const q=Q(),P=anPrev();if(AN)anRun();
@@ -944,21 +944,27 @@ function vAn(){
 async function anExport(all){
  const m=$("#an_em"),P=anPrev(),q=Q();if(m)m.textContent="⏳ Menyusun file Excel…";
  try{await xl();anRun();const C=AN.C,wb=new ExcelJS.Workbook();wb.creator="TandhaData";wb.created=new Date();
-  const ex=["KETERANGAN ANALISIS",`NAMA (DATA PEMILIH ${P})`,`KECAMATAN (DATA PEMILIH ${P})`,`DESA/KEL (DATA PEMILIH ${P})`,"NO BARIS (PERUBAHAN DATA)","KETERANGAN (PERUBAHAN DATA)"];
+  const B=COLS.slice(0,18),ex=["KETERANGAN ANALISIS","SUMBER ISI KOLOM","NO BARIS (PERUBAHAN DATA)","KETERANGAN (PERUBAHAN DATA)"];
+  /* kolom file impor -> kolom standar (menurut nama judul; jika tidak ada, menurut urutan) */
+  const AL={"TMPLHR":/^(TMPLHR|TEMPAT LAHIR)$/,"TGLLHR":/^(TGLLHR|TANGGAL LAHIR|TGL LAHIR)$/,"STS":/^(STS|STS KAWIN|STATUS)/,"L/P":/^(L\/P|LP|JK|KELAMIN|JENIS KELAMIN)$/,"JALAN":/^(JALAN|ALAMAT)$/,"DIS":/^(DIS|DISABILITAS)$/,"DESA/KELURAHAN":/DESA|KELURAHAN/,"KECAMATAN":/KECAMATAN/};
+  const MI=B.map((c,i)=>{let j=AN.hdr.findIndex(x=>up(x)==c);if(j<0&&AL[c])j=AN.hdr.findIndex(x=>AL[c].test(up(x)));if(j<0&&AN.hr<0)j=i;return j});
   const ws0=wb.addWorksheet("RINGKASAN"),ws=wb.addWorksheet("HASIL ANALISIS",{views:[{state:"frozen",ySplit:1,xSplit:0}]});
-  const hd=[...AN.hdr,...ex],hr=ws.addRow(["NO FILE",...hd]);hr.font={bold:true,color:{argb:"FFFFFFFF"}};hr.alignment={vertical:"middle",horizontal:"center",wrapText:true};hr.height=34;
+  const hd=[...B,...ex],hr=ws.addRow(["NO FILE",...hd]);hr.font={bold:true,color:{argb:"FFFFFFFF"}};hr.alignment={vertical:"middle",horizontal:"center",wrapText:true};hr.height=34;
   hr.eachCell(c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0A6B68"}};c.border=BD});
-  let n=0;const W=hd.map(x=>Math.min(32,Math.max(10,String(x).length+2)));
+  let n=0,nd=0;
   AN.data.forEach((d,i)=>{const r=AN.res[i];if(!all&&!(r.st=="both"||r.st=="pv"||r.st=="pc"))return;
-   const a=r.pv!==undefined?anPV(r.pv):null,b=anPC(r.pc,q),row=ws.addRow([i+1,...d.map(String),anTxt(r.st)+(r.dup>1?" (NIK ganda di file impor)":""),a?a.nama:"",a?a.kec:"",a?a.kel:"",b?b.no.join(", "):"",b?b.ket:""]);n++;
+   const a=r.pv!==undefined?anPV(r.pv):null,b=anPC(r.pc,q),f=a?a.r:null,x=f&&f[12]?f[12].split("\u0001"):null;let vals;
+   if(a&&x){nd++;const R=f;vals=[x[0],x[1],x[2],R[1],R[2],x[4],R[3],R[4],R[5],R[6],R[7],R[8],R[9],"","",x[3],R[0],a.kec]}
+   else vals=B.map((c,k)=>MI[k]>=0?String(d[MI[k]]==null?"":d[MI[k]]):"");
+   const row=ws.addRow([i+1,...vals,anTxt(r.st)+(r.dup>1?" (NIK ganda di file impor)":""),a&&x?`Data Pemilih ${P}`:"File impor",b?b.no.join(", "):"",b?b.ket:""]);n++;
    const cl=ANCLR[r.st];if(cl)row.eachCell({includeEmpty:true},c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:cl}}});
-   row.eachCell({includeEmpty:true},c=>{c.border=BD;if(typeof c.value=="string"&&c.value.length>W[0])0});
-   row.getCell(AN.ni+2).numFmt="@"});
-  ws.columns.forEach((c,i)=>{c.width=i==0?8:Math.min(36,Math.max(10,W[i-1]||12))});
-  ws.getColumn(AN.hdr.length+2).width=44;
+   row.eachCell({includeEmpty:true},c=>{c.border=BD});
+   [2,3].forEach(k=>row.getCell(k).numFmt="@")});
+  const W=[8,12,20,20,28,18,13,8,6,34,6,6,6,8,12,12,8,26,22,46,18,22,34];
+  ws.columns.forEach((c,i)=>{c.width=W[i]||14});
   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:hd.length+1}};
   ws0.columns=[{width:46},{width:60}];
-  const rows=[["ANALISIS DATA — TandhaData",""],["Dibuat",new Date().toLocaleString("id-ID")],["Tahun / Triwulan",`${S.y} / ${S.t}`],["File yang dianalisis",AN.file],[`Pembanding 1: Data Pemilih ${P}`,PN?`${q.imp?q.imp.file:"-"} (${fm(PN.size)} NIK)`:"(belum diimpor — tidak dibandingkan)"],["Pembanding 2: Perubahan Data Pemilih",`${fm(q.rows.length)} baris`],["",""],["Jumlah baris yang dianalisis",C.tot],[`Ada di Data Pemilih ${P} saja`,C.pv],["Ada di Perubahan Data Pemilih saja",C.pc],["Ada di keduanya",C.both],["Tidak ditemukan",C.none],["NIK kosong / bukan 16 digit",C.bad],["NIK ganda di file impor",C.dup],["",""],["Isi sheet HASIL ANALISIS",all?"Semua baris (termasuk yang tidak ditemukan)":"Hanya baris yang ditemukan"],["Pencocokan","Berdasarkan NIK (16 digit)"]];
+  const rows=[["ANALISIS DATA — TandhaData",""],["Dibuat",new Date().toLocaleString("id-ID")],["Tahun / Triwulan",`${S.y} / ${S.t}`],["File yang dianalisis",AN.file],[`Pembanding 1: Data Pemilih ${P}`,PN?`${q.imp?q.imp.file:"-"} (${fm(PN.size)} NIK)`:"(belum diimpor — tidak dibandingkan)"],["Pembanding 2: Perubahan Data Pemilih",`${fm(q.rows.length)} baris`],["",""],["Jumlah baris yang dianalisis",C.tot],[`Ada di Data Pemilih ${P} saja`,C.pv],["Ada di Perubahan Data Pemilih saja",C.pc],["Ada di keduanya",C.both],["Tidak ditemukan",C.none],["NIK kosong / bukan 16 digit",C.bad],["NIK ganda di file impor",C.dup],["",""],["Isi sheet HASIL ANALISIS",all?"Semua baris (termasuk yang tidak ditemukan)":"Hanya baris yang ditemukan"],[`Baris yang kolomnya diambil dari Data Pemilih ${P}`,nd],["Aturan pengisian kolom",`Jika NIK ada di Data Pemilih ${P}: DPID, NKK, NIK, NAMA, dst. diambil dari Data Pemilih ${P}. Jika tidak: diambil dari file yang diimpor.`],["Pencocokan","Berdasarkan NIK (16 digit)"]];
   rows.forEach((r,i)=>{const x=ws0.addRow(r);if(i==0)x.font={bold:true,size:14,color:{argb:"FF0A6B68"}};else x.getCell(1).font={bold:true}});
   const buf=await wb.xlsx.writeBuffer();{const nm=`Analisis_Data_${S.t}_${S.y}.xlsx`,a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000);log("Ekspor",nm)}
   if(m)m.textContent=`✅ ${fm(n)} baris diekspor`;
@@ -1024,7 +1030,7 @@ $("#tpx").onclick=()=>$("#tpm").classList.remove("on");$("#tpm").onclick=e=>{if(
 /* ---------- IMPOR DATA PEMILIH (angka rekap disimpan; baris data hanya di memori sesi) ---------- */
 let PM=null,PN=null,AN=null;
 const sp=(s,d)=>{if(s.indexOf('"')<0)return s.split(d);const o=[];let c="",q=false;for(const ch of s){if(ch=='"')q=!q;else if(ch==d&&!q){o.push(c);c=""}else c+=ch}o.push(c);return o};
-const IXN=["KECAMATAN","KELAMIN","DISABILITAS","EKTP","KELURAHAN","NAMA","TEMPAT LAHIR","STS KAWIN","ALAMAT","RT","RW","NKK","TPS_ID","TPS","TANGGAL LAHIR","NIK"],IXD=[1,11,15,16,3,7,8,10,12,13,14,5,19,20,9,6];
+const IXN=["KECAMATAN","KELAMIN","DISABILITAS","EKTP","KELURAHAN","NAMA","TEMPAT LAHIR","STS KAWIN","ALAMAT","RT","RW","NKK","TPS_ID","TPS","TANGGAL LAHIR","NIK","DPID"],IXD=[1,11,15,16,3,7,8,10,12,13,14,5,19,20,9,6,-1];
 const pd=v=>{if(v==null||v==="")return null;if(typeof v=="number"){if(v>1000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]}return null}if(v instanceof Date)return[v.getFullYear(),v.getMonth()+1,v.getDate()];const t=String(v).trim();let m=t.match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})/);if(m)return[+m[1],+m[2],+m[3]];m=t.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);return m?[+m[3],+m[2],+m[1]]:null};
 const GN=[["gz",1997,2012],["mil",1981,1996],["gx",1965,1980],["bb",1946,1964],["pre",0,1945]];
 const hix=h=>IXN.map((x,i)=>{const j=h.findIndex(v=>up(v)==x);return j<0?IXD[i]:j});
@@ -1035,7 +1041,7 @@ $("#if").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
   {const z=TS[n],kk=tr(c[11]),ti=tr(c[12]),tp=tr(c[13]).replace(/\D/g,"");if(kk)z.kk.add(kk);if(ti||tp){const kh=tp.length==3&&tp[0]=="9",o=kh?z.k:z.r,ky=(!kh&&ti)?ti:tr(c[4])+"|"+(kh?tp:String(parseInt(tp,10)));o.a.add(ky);o[g].add(ky);z.v[kh?"k":"r"][g]++}}
   if(k=="S")A[n].es[g]++;else if(k=="B")A[n].eb[g]++;if(/^[1-6]$/.test(d))A[n]["d"+d][g]++;
   AGEF(c[14],g);
-  P[n].push([it(c[4]),tr(c[5]),it(c[6]),it(c[7]),g,tr(c[8]),it(c[9]),it(c[10]),it(d),it(c[3]),it(mask(c[11])),it(mask(c[15]))]);{const nk=tr(c[15]).replace(/\D/g,"");if(nk.length==16&&!NK.has(nk))NK.set(nk,KI[n]*1e6+P[n].length-1)}};
+  P[n].push([it(c[4]),tr(c[5]),it(c[6]),it(c[7]),g,tr(c[8]),it(c[9]),it(c[10]),it(d),it(c[3]),it(mask(c[11])),it(mask(c[15])),[tr(c[16]),tr(c[11]),tr(c[15]),tr(c[13]),(()=>{const t=pd(c[14]);return t?String(t[2]).padStart(2,"0")+"|"+String(t[1]).padStart(2,"0")+"|"+t[0]:tr(c[14])})()].join("\u0001")]);{const nk=tr(c[15]).replace(/\D/g,"");if(nk.length==16&&!NK.has(nk))NK.set(nk,KI[n]*1e6+P[n].length-1)}};
  try{st("⏳ Membaca file, mohon tunggu…");await new Promise(r=>setTimeout(r,60));
   if(/\.csv$/i.test(f.name)){const rd=f.stream().getReader(),dec=new TextDecoder();let buf="",ix=null,dl=",",n=0,hdr="";
    const line=l=>{if(!l)return;if(!ix){l=l.replace(/^\uFEFF/,"");hdr=l;dl=l.split(";").length>l.split(",").length?";":",";ix=hix(sp(l,dl));return}const c=sp(l,dl);feed(ix.map(j=>c[j]))};
