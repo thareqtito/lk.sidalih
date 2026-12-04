@@ -878,14 +878,20 @@ async function anRead(f){
    for(let i=0;i<R.length;i++){const r=R[i];if(!r){out.push([]);continue}out.push(Array.from(r,c=>{if(!c)return"";if(c.t=="n"&&Number.isInteger(c.v)&&Math.abs(c.v)>=1e13){numN++;return c.v.toFixed(0)}return c.w!=null?String(c.w):String(c.v==null?"":c.v)}))}
    if(out.some(r=>r.some(x=>x!==""))){rows=out;break}}
  }
- let hr=-1;for(let i=0;i<Math.min(rows.length,30);i++)if(rows[i].some(x=>up(x)=="NIK")){hr=i;break}
- let hdr,ni,data;
- if(hr>=0){hdr=rows[hr].map((x,i)=>x||("KOLOM "+(i+1)));ni=rows[hr].findIndex(x=>up(x)=="NIK");data=rows.slice(hr+1)}else{hdr=COLS.slice();ni=2;data=rows}
+ const isN=h=>{h=up(h).replace(/[^A-Z0-9 ]/g," ").trim();return h=="NIK"||/^(NO |NOMOR )?(NIK|KTP|NO KTP|NOMOR INDUK KEPENDUDUKAN)( .*)?$/.test(h)||/\bNIK\b/.test(h)};
+ let hr=-1,ni=-1;for(let i=0;i<Math.min(rows.length,30)&&hr<0;i++){let j=rows[i].findIndex(x=>up(x)=="NIK");if(j<0)j=rows[i].findIndex(isN);if(j>=0){hr=i;ni=j}}
+ let hdr,data,auto=false;
+ if(hr>=0){hdr=rows[hr].map((x,i)=>x||("KOLOM "+(i+1)));data=rows.slice(hr+1)}
+ else{/* tanpa judul NIK: cari kolom yang isinya paling banyak 16 digit */
+  const smp=rows.slice(0,300),W0=smp.reduce((a,r)=>Math.max(a,r.length),0);let best=-1,bc=0;
+  for(let j=0;j<W0;j++){let c=0;smp.forEach(r=>{if(anNik(r[j]).length==16)c++});if(c>bc){bc=c;best=j}}
+  if(best>=0&&bc>=Math.max(1,smp.length*0.3)){ni=best;auto=true;hdr=Array.from({length:W0},(_,i)=>"KOLOM "+(i+1));data=rows}
+  else{hdr=COLS.slice();ni=2;data=rows}}
  data=data.filter(r=>r.some(x=>String(x).trim()!==""));
  const W=data.reduce((a,r)=>Math.max(a,r.length),hdr.length);while(hdr.length<W)hdr.push("KOLOM "+(hdr.length+1));
  data.forEach(r=>{while(r.length<W)r.push("")});
- const fd=(re,d)=>{const j=hdr.findIndex(x=>re.test(up(x)));return j>=0?j:d};
- return{file:f.name,hdr,ni,nm:fd(/^NAMA$/,3),ds:fd(/DESA|KELURAHAN/,16),kc:fd(/KECAMATAN/,17),data,numN,hr,at:new Date().toLocaleString("id-ID")};
+ const fd=(re,d)=>{const j=hdr.findIndex(x=>re.test(up(x)));return j>=0?j:(hr<0&&!auto?d:-1)};
+ return{file:f.name,hdr,ni,auto,nm:fd(/^NAMA( .*)?$/,3),ds:fd(/DESA|KELURAHAN/,16),kc:fd(/KECAMATAN/,17),data,numN,hr,at:new Date().toLocaleString("id-ID")};
 }
 function anRun(){
  if(!AN)return;const rows=Q().rows,M=new Map();
@@ -907,12 +913,14 @@ function vAn(){
  ${pvOk?"":`<div class="ex-row" style="margin-top:8px"><button class="ex-btn" id="an_pm">📥 Impor Data Pemilih</button><span id="ims" class="ex-mut"></span></div>`}</div>
  <div class="ex-msg ${pcOk?"ok":""}">${pcOk?`✅ <b>Perubahan Data Pemilih</b> Triwulan ${S.t} ${S.y}: ${fm(q.rows.length)} baris`:`⚠ <b>Perubahan Data Pemilih</b> Triwulan ${S.t} ${S.y} masih kosong.`}</div></div>
  <div class="ex-card"><h3>2. Impor file yang dianalisis</h3>
- <div class="ex-drop" id="an_dz"><b>Klik untuk memilih file</b> atau seret file ke sini<small>Excel (.xlsx, .xls) atau CSV. Baris judul harus memuat kolom <b>NIK</b> (urutan kolom seperti menu Perubahan Data Pemilih: DPID, NKK, NIK, NAMA, …). Tanpa baris judul, kolom dianggap berurutan seperti menu Perubahan Data Pemilih.</small></div>
+ <div class="ex-drop" id="an_dz"><b>Klik untuk memilih file</b> atau seret file ke sini<small>Excel (.xlsx, .xls) atau CSV. Format bebas: cukup ada kolom <b>NIK</b> (judulnya "NIK"; jika tidak ada, kolom berisi angka 16 digit dipakai otomatis). Kolom lain boleh apa saja dan tetap ikut diekspor.</small></div>
  <input type="file" id="an_f" accept=".xlsx,.xls,.csv,.txt" hidden><div id="an_st"></div>`;
  if(AN){
   const C=AN.C;
   h+=`<div class="ex-row" style="margin-top:10px"><span class="ex-chip">📄 ${ek(AN.file)}</span><span class="ex-mut">${fm(C.tot)} baris data · dibaca ${ek(AN.at)}</span><button class="ex-gh" id="an_x">Hapus file</button></div>`;
-  if(AN.hr<0)h+=`<div class="ex-msg">ℹ️ Baris judul dengan kolom NIK tidak ditemukan; kolom dianggap berurutan seperti menu Perubahan Data Pemilih (NIK = kolom ke-3).</div>`;
+  if(AN.hr>=0)h+=`<div class="ex-msg ok">ℹ️ Kolom NIK dikenali dari judul "<b>${ek(AN.hdr[AN.ni])}</b>" (kolom ke-${AN.ni+1}). Kolom lain bebas, urutan dan jumlahnya tidak harus sama dengan menu Perubahan Data Pemilih.</div>`;
+  else if(AN.auto)h+=`<div class="ex-msg">ℹ️ Judul kolom NIK tidak ditemukan. Kolom ke-${AN.ni+1} dipakai sebagai NIK karena isinya berupa angka 16 digit.</div>`;
+  else h+=`<div class="ex-msg err">⚠ Kolom NIK tidak ditemukan (tidak ada judul "NIK" dan tidak ada kolom berisi angka 16 digit). Kolom dianggap berurutan seperti menu Perubahan Data Pemilih (NIK = kolom ke-3).</div>`;
   if(AN.numN)h+=`<div class="ex-msg err">⚠ ${fm(AN.numN)} sel NIK/NKK tersimpan sebagai angka di Excel. Excel hanya menyimpan 15 digit sehingga digit terakhir bisa berubah menjadi 0 dan NIK tidak cocok. Format kolom NIK sebagai <b>Teks</b> (atau simpan file sebagai CSV) lalu impor ulang.</div>`;
  }
  h+=`</div>`;
@@ -944,10 +952,11 @@ function vAn(){
 async function anExport(all){
  const m=$("#an_em"),P=anPrev(),q=Q();if(m)m.textContent="⏳ Menyusun file Excel…";
  try{await xl();anRun();const C=AN.C,wb=new ExcelJS.Workbook();wb.creator="TandhaData";wb.created=new Date();
-  const B=COLS.slice(0,18),ex=["KETERANGAN ANALISIS","SUMBER ISI KOLOM","NO BARIS (PERUBAHAN DATA)","KETERANGAN (PERUBAHAN DATA)"];
+  const B=COLS.slice(0,18),ex0=["KETERANGAN ANALISIS","SUMBER ISI KOLOM","NO BARIS (PERUBAHAN DATA)","KETERANGAN (PERUBAHAN DATA)"];
   /* kolom file impor -> kolom standar (menurut nama judul; jika tidak ada, menurut urutan) */
-  const AL={"TMPLHR":/^(TMPLHR|TEMPAT LAHIR)$/,"TGLLHR":/^(TGLLHR|TANGGAL LAHIR|TGL LAHIR)$/,"STS":/^(STS|STS KAWIN|STATUS)/,"L/P":/^(L\/P|LP|JK|KELAMIN|JENIS KELAMIN)$/,"JALAN":/^(JALAN|ALAMAT)$/,"DIS":/^(DIS|DISABILITAS)$/,"DESA/KELURAHAN":/DESA|KELURAHAN/,"KECAMATAN":/KECAMATAN/};
-  const MI=B.map((c,i)=>{let j=AN.hdr.findIndex(x=>up(x)==c);if(j<0&&AL[c])j=AN.hdr.findIndex(x=>AL[c].test(up(x)));if(j<0&&AN.hr<0)j=i;return j});
+  const AL={"NAMA":/^NAMA/,"TMPLHR":/^(TMPLHR|TEMPAT LAHIR)$/,"TGLLHR":/^(TGLLHR|TANGGAL LAHIR|TGL LAHIR)$/,"STS":/^(STS|STS KAWIN|STATUS)/,"L/P":/^(L\/P|LP|JK|KELAMIN|JENIS KELAMIN)$/,"JALAN":/^(JALAN|ALAMAT)$/,"DIS":/^(DIS|DISABILITAS)$/,"DESA/KELURAHAN":/DESA|KELURAHAN/,"KECAMATAN":/KECAMATAN/};
+  const MI=B.map((c,i)=>{let j=AN.hdr.findIndex(x=>up(x)==c);if(j<0&&AL[c])j=AN.hdr.findIndex(x=>AL[c].test(up(x)));if(j<0&&AN.hr<0&&!AN.auto)j=i;if(j<0&&AN.ni>=0&&c=="NIK")j=AN.ni;return j});
+  const used=new Set(MI.filter(j=>j>=0));used.add(AN.ni);const XI=AN.hdr.map((_,j)=>j).filter(j=>!used.has(j)),ex=[...ex0,...XI.map(j=>"ASLI: "+AN.hdr[j])];
   const ws0=wb.addWorksheet("RINGKASAN"),ws=wb.addWorksheet("HASIL ANALISIS",{views:[{state:"frozen",ySplit:1,xSplit:0}]});
   const hd=[...B,...ex],hr=ws.addRow(["NO FILE",...hd]);hr.font={bold:true,color:{argb:"FFFFFFFF"}};hr.alignment={vertical:"middle",horizontal:"center",wrapText:true};hr.height=34;
   hr.eachCell(c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF0A6B68"}};c.border=BD});
@@ -956,7 +965,7 @@ async function anExport(all){
    const a=r.pv!==undefined?anPV(r.pv):null,b=anPC(r.pc,q),f=a?a.r:null,x=f&&f[12]?f[12].split("\u0001"):null;let vals;
    if(a&&x){nd++;const R=f;vals=[x[0],x[1],x[2],R[1],R[2],x[4],R[3],R[4],R[5],R[6],R[7],R[8],R[9],"","",x[3],R[0],a.kec]}
    else vals=B.map((c,k)=>MI[k]>=0?String(d[MI[k]]==null?"":d[MI[k]]):"");
-   const row=ws.addRow([i+1,...vals,anTxt(r.st)+(r.dup>1?" (NIK ganda di file impor)":""),a&&x?`Data Pemilih ${P}`:"File impor",b?b.no.join(", "):"",b?b.ket:""]);n++;
+   const row=ws.addRow([i+1,...vals,anTxt(r.st)+(r.dup>1?" (NIK ganda di file impor)":""),a&&x?`Data Pemilih ${P}`:"File impor",b?b.no.join(", "):"",b?b.ket:"",...XI.map(j=>String(d[j]==null?"":d[j]))]);n++;
    const cl=ANCLR[r.st];if(cl)row.eachCell({includeEmpty:true},c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:cl}}});
    row.eachCell({includeEmpty:true},c=>{c.border=BD});
    [2,3].forEach(k=>row.getCell(k).numFmt="@")});
