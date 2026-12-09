@@ -1363,9 +1363,9 @@ function detailData(){const A=an(),sc=m=>[...m.values()].reduce((a,b)=>a+b,0),sr
  const g1=[...A.baruK.entries()].map(([k,m])=>({k,src:sr(m),n:sc(m)})).sort((a,b)=>b.n-a.n),t1=g1.reduce((a,g)=>a+g.n,0);
  const g2=TMSN.map(([n,nm])=>({k:nm,src:sr(A.tms[n]),n:sc(A.tms[n])})).filter(g=>g.n),t2=g2.reduce((a,g)=>a+g.n,0),zero=TMSN.filter(t=>!sc(A.tms[t[0]])).map(t=>t[1]);
  const g3=[...A.ubah.entries()].map(([k,o])=>({k,src:sr(o.s),n:o.n})).sort((a,b)=>b.n-a.n),t3=g3.reduce((a,g)=>a+g.n,0);
- return{g1,t1,g2,t2,zero,g3,t3,tw:`Triwulan ${S.t} Tahun ${S.y}`}}
+ const pm=pemula();return{g1,t1,g2,t2,zero,g3,t3,pem:pm.L+pm.P,pemL:pm.L,pemP:pm.P,tw:`Triwulan ${S.t} Tahun ${S.y}`}}
 const DCOL=[["#2367A8","#EAF3FB","#CFE3F6","#174A78"],["#B4232F","#FCECEE","#F5CDD1","#8F1722"],["#C58A00","#FFF6D9","#F8E7A5","#805800"]];
-const DSEC=D=>[{no:1,title:"Pemilih Baru",tot:D.t1,groups:D.g1,heads:["Kategori","Sumber Data","Jumlah","Persentase"],w:[2400,3400,1600,1800],kind:1},
+const DSEC=D=>[{no:1,title:"Pemilih Baru",tot:D.t1,groups:D.g1,heads:["Kategori","Sumber Data","Jumlah","Persentase"],w:[2400,3400,1600,1800],kind:1,pem:D.pem,pemT:"Termasuk: Pemilih Pemula (usia 17 tahun)",note:D.pem!=null?`Pemilih pemula = pemilih baru yang berusia 17 tahun pada akhir triwulan (Laki-laki ${fm(D.pemL)}, Perempuan ${fm(D.pemP)}).`:""},
  {no:2,title:"Pemilih Tidak Memenuhi Syarat (TMS)",tot:D.t2,groups:D.g2,heads:["Kategori","Sumber Data","Jumlah","Jumlah Kategori","Persentase"],w:[1900,2700,1200,1600,1800],kind:2,note:D.zero.length?"Tidak ada data TMS untuk kategori: "+D.zero.join(", ")+".":""},
  {no:3,title:"Perubahan Data Pemilih",tot:D.t3,groups:D.g3,heads:["Jenis Perubahan","Sumber Data","Jumlah","Persentase"],w:[2600,3200,1600,1800],kind:3}];
 /* ---- ZIP tanpa kompresi (untuk .docx) ---- */
@@ -1395,6 +1395,7 @@ function docxDetail(D){const secs=DSEC(D);let b=wp(wrun("Detail Perubahan Data",
    else cells+=wc(S2.w[3],pc2(v,S2.tot),{fill,s:17,c:"2A3441"});
    rows+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells}</w:tr>`})});
   const tf={fill:tt,b:1,c:tc,s:18};rows+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${wc(S2.w[0]+S2.w[1],"TOTAL",{...tf,span:2})}${wc(S2.w[2],fm(S2.tot),tf)}${S2.kind==2?wc(S2.w[3],fm(S2.tot),tf)+wc(S2.w[4],"100%",tf):wc(S2.w[3],"100%",tf)}</w:tr>`;
+  if(S2.pem!=null){const pf={fill:"#FFF6D9",b:1,c:"805800",s:18};rows+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${wc(S2.w[0]+S2.w[1],S2.pemT,{...pf,span:2})}${wc(S2.w[2],fm(S2.pem),pf)}${wc(S2.w[3],pc2(S2.pem,S2.tot),pf)}</w:tr>`}
   b+=`<w:tbl><w:tblPr><w:tblW w:w="${tw}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${S2.w.map(x=>`<w:gridCol w:w="${x}"/>`).join("")}</w:tblGrid>${rows}</w:tbl>`;
   if(S2.note)b+=wp(wrun(S2.note,{i:1,s:16,c:"64748B"}),{bf:80,ind:240})});
  b+=wp(wrun(`Sumber: Rekapitulasi Pemutakhiran Data Pemilih Berkelanjutan Kabupaten Pacitan, ${D.tw}.`,{i:1,s:16,c:"64748B"}),{bf:360,ind:240});
@@ -1424,10 +1425,10 @@ async function pdfDetail(D){const PW=595,PH=842,M=43,CW=PW-2*M,LH=11.5,pages=[],
    let s=bx(cx[0],y,cw[0],gh,fill);const K=wr(g.k,cw[0]-10,8.5,1);K.forEach((l,k)=>s+=tx(l,cx[0],y+(gh-K.length*LH)/2+k*LH,8.5,2,"#2A3441",cw[0]));
    if(S2.kind==2){s+=bx(cx[3],y,cw[3],gh,fill)+tx(fm(g.n),cx[3],y+(gh-LH)/2,8.5,2,"#2A3441",cw[3])+bx(cx[4],y,cw[4],gh,fill)+tx(pc2(g.n,S2.tot),cx[4],y+(gh-LH)/2,8.5,1,"#2A3441",cw[4])}
    P.push(s);y+=gh});
-  if(y+24>BOT){np();head()}
+  if(y+24+(S2.pem!=null?22:0)>BOT){np();head()}
   const th=22;let s=bx(cx[0],y,cw[0]+cw[1],th,tt)+tx("TOTAL",cx[0],y+(th-LH)/2,9,2,tc,cw[0]+cw[1])+bx(cx[2],y,cw[2],th,tt)+tx(fm(S2.tot),cx[2],y+(th-LH)/2,9,2,tc,cw[2]);
   if(S2.kind==2)s+=bx(cx[3],y,cw[3],th,tt)+tx(fm(S2.tot),cx[3],y+(th-LH)/2,9,2,tc,cw[3])+bx(cx[4],y,cw[4],th,tt)+tx("100%",cx[4],y+(th-LH)/2,9,2,tc,cw[4]);else s+=bx(cx[3],y,cw[3],th,tt)+tx("100%",cx[3],y+(th-LH)/2,9,2,tc,cw[3]);
-  P.push(s);y+=th+8;if(S2.note){P.push(tx(S2.note,X0,y,8,3,"#64748B"));y+=14}y+=14});
+  P.push(s);y+=th;if(S2.pem!=null){const pf="#FFF6D9";P.push(bx(cx[0],y,cw[0]+cw[1],th,pf)+tx(S2.pemT,cx[0]+6,y+(th-LH)/2,9,2,"#805800")+bx(cx[2],y,cw[2],th,pf)+tx(fm(S2.pem),cx[2],y+(th-LH)/2,9,2,"#805800",cw[2])+bx(cx[3],y,cw[3],th,pf)+tx(pc2(S2.pem,S2.tot),cx[3],y+(th-LH)/2,9,2,"#805800",cw[3]));y+=th}y+=8;if(S2.note){P.push(tx(S2.note,X0,y,8,3,"#64748B"));y+=14}y+=14});
  if(y+30>BOT)np();wr(`Sumber: Rekapitulasi Pemutakhiran Data Pemilih Berkelanjutan Kabupaten Pacitan, ${D.tw}.`,CW-20,8).forEach((l,k)=>P.push(tx(l,M+10,y+k*11,8,3,"#64748B")));
  const N=pages.length,parts=[],off=[];let pos=0;const add=t=>{parts.push(t);pos+=t.length},obj=(n,t)=>{off[n]=pos;add(`${n} 0 obj\n${t}\nendobj\n`)};
  add("%PDF-1.4\n");obj(1,"<< /Type /Catalog /Pages 2 0 R >>");obj(2,`<< /Type /Pages /Count ${N} /Kids [${pages.map((_,i)=>`${7+2*i} 0 R`).join(" ")}] >>`);
