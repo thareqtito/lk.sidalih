@@ -1814,7 +1814,7 @@ const APPS={
 const DAPPS=["dash","viz","rakor"];
 const S={}; for(const a in APPS) S[a]={data:D.data[a],dirty:new Set(),ref:null,timer:null,ok:true,built:false};
 let GHL=null;
-let app="rekap", mode="view";
+let app="perubahan", mode="view";
 const $=id=>document.getElementById(id);
 const fmt=n=>(n==null||n==="")?"":Number(n).toLocaleString("id-ID");
 const num=s=>{const d=String(s).replace(/\D/g,"");return d===""?null:parseInt(d,10)};
