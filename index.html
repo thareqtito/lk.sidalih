@@ -1440,8 +1440,8 @@ async function pdfDetail(D){const PW=595,PH=842,M=43,CW=PW-2*M,LH=11.5,pages=[],
 async function dlDetail(f){const D=detailData();if(!D.t1&&!D.t2&&!D.t3)return alert("Belum ada data perubahan pada Triwulan "+S.t+" Tahun "+S.y+" (menu Perubahan Data Pemilih masih kosong).");
  try{const b=f=="pdf"?await pdfDetail(D):docxDetail(D),nm=`Detail_Perubahan_Data_${S.y}_TW-${S.t}.${f=="pdf"?"pdf":"docx"}`,a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000);log("Ekspor",nm)}catch(x){alert("Gagal membuat dokumen: "+(x.message||x))}}
 /* ---------- LOGIN OPERATOR ---------- */
-let idleT;const resetIdle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(SESS){api({a:"out"}).catch(()=>{});forceLogout("Otomatis keluar karena tidak aktif 30 menit.")}},1800000)};
-["click","keydown"].forEach(ev=>addEventListener(ev,()=>{if(SESS)resetIdle()},{passive:true}));
+let idleT;const resetIdle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(SESS){api({a:"out"}).catch(()=>{});forceLogout("Otomatis keluar karena tidak aktif 45 menit.")}},2700000)};
+let lastAct=0;["click","keydown","mousemove","wheel","scroll","touchstart","touchmove","pointerdown"].forEach(ev=>addEventListener(ev,()=>{if(!SESS)return;const n=Date.now();if(n-lastAct<5000)return;lastAct=n;resetIdle()},{passive:true,capture:true}));
 function lgShow(m){document.body.classList.add("nl");$("#lg").classList.add("on");$("#lm").textContent=m||"";const h=!!cfg().url;$("#lurl").style.display=h?"none":"block";if(h)$("#lurl").value=cfg().url}
 function forceLogout(m){PM=null;SESS="";USER="";sessionStorage.removeItem("ses");sessionStorage.removeItem("usr");clearTimeout(idleT);
  SYNC.forEach(k=>{if(DB.q[k]){DB.q[k].rows=[];DB.q[k].h=undefined}});Object.keys(LD).forEach(k=>delete LD[k]);save();$("#mn").innerHTML="";lgShow(m)}
