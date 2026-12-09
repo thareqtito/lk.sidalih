@@ -1685,6 +1685,37 @@ body.vzmode.dashmode .wrap{padding:0}
 .rr .tg{display:inline-block;font-size:.78em;font-weight:bold;border-radius:999px;padding:.05em .7em;margin-left:.4em;color:#fff;vertical-align:.08em}.rr.ok .tg{background:#6fae88}.rr.no .tg{background:#e0a44a}
 .rkb{flex:none;display:flex;align-items:center;gap:1em;background:#fff8ec;border:1px solid #f0d9a8;border-radius:14px;padding:.6em 1em;font-size:1.02em;color:#6b4a12;line-height:1.4}.rkb b{color:#8a5a00}.rkb .ic{font-size:1.6em}
 @media(max-width:900px){.vzp{height:auto;overflow:visible;font-size:15px;padding:12px 12px 70px}.vzg,.rkg{grid-template-columns:1fr}.vc .dnw{height:200px}.vzp .vh{flex-direction:column;align-items:flex-start}}
+
+/* === Ringkasan Grafis v2 === */
+body.vzmode{background:radial-gradient(1200px 600px at 8% -10%,#e3f0ff 0,transparent 60%),radial-gradient(900px 500px at 105% 0,#fbe9f1 0,transparent 55%),#f4f7fc}
+.vz2{gap:1.3vh}
+.vz2 .vh2{display:flex;align-items:center;justify-content:space-between;gap:1.2vw;flex:none}
+.vz2 .vbrand{display:flex;align-items:center;gap:.9em;min-width:0}
+.vz2 .vbrand img{height:3.1em;width:auto;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.vz2 h1{font-size:1.9em;letter-spacing:-.01em;background:linear-gradient(90deg,#1f3550,#3b5f94);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vz2 .kpis{display:flex;gap:.7em}
+.vz2 .k2{--a:#5f7ea3;display:flex;flex-direction:column;align-items:flex-start;gap:.1em;padding:.45em 1em .5em;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 70%,#fff));box-shadow:0 6px 16px color-mix(in srgb,var(--a) 35%,transparent);min-width:8.5em}
+.vz2 .k2 b{font-size:1.75em;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.vz2 .k2 span{font-size:.82em;opacity:.95}
+.vz2 .vc.v2{border:1px solid rgba(255,255,255,.9);border-top:0;border-radius:22px;padding:0;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);box-shadow:0 10px 28px rgba(40,70,110,.10);overflow:hidden}
+.vz2 .ch2{display:flex;align-items:center;gap:.7em;padding:.75em 1em;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,#fff),color-mix(in srgb,var(--a) 6%,#fff));border-bottom:1px solid color-mix(in srgb,var(--a) 25%,#fff);flex:none}
+.vz2 .ib{flex:none;width:2.4em;height:2.4em;border-radius:14px;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15em;font-weight:800;box-shadow:0 4px 10px color-mix(in srgb,var(--a) 40%,transparent)}
+.vz2 .ch2 h2{font-size:1.2em;line-height:1.15;margin:0;color:#1f3550}.vz2 .ch2 .vt{margin:.1em 0 0;font-size:.85em;color:#5b6b7d}
+.vz2 .dnw{height:min(var(--dh,24vh),22vw);margin:.7em 0 .5em}
+.vz2 .vl2{flex:1;min-height:0;overflow:hidden;padding:0 1em .8em;gap:.55em;justify-content:flex-start}
+.vz2 .vz0{padding:2em 1em}
+.r2{flex:none}
+.r2 .rt{display:flex;align-items:center;gap:.55em}
+.r2 .d{width:.9em;height:.9em;border-radius:50%;flex:none;box-shadow:0 0 0 .2em color-mix(in srgb,currentColor 18%,transparent)}
+.r2 .k{font-weight:700;font-size:1.12em;line-height:1.2;color:#1f3550;flex:1;min-width:0}
+.r2 .nn{font-weight:800;font-size:1.2em;color:#1f3550;font-variant-numeric:tabular-nums}
+.r2 .pp{font-size:.8em;font-weight:700;color:#fff;border-radius:999px;padding:.1em .6em;min-width:3.3em;text-align:center}
+.r2 .bar{height:.55em;background:#e9eef5;border-radius:.3em;overflow:hidden;margin:.3em 0 .35em}.r2 .bar i{display:block;height:100%;border-radius:.3em}
+.r2 .chs{display:flex;flex-wrap:wrap;gap:.3em .35em}
+.r2 .chp{display:inline-flex;align-items:center;gap:.5em;font-size:.84em;line-height:1.25;color:#33475b;border-radius:.7em;padding:.15em .3em .15em .65em;max-width:100%}
+.r2 .chp b{flex:none;background:#fff;border-radius:.55em;padding:.02em .5em;font-weight:800;color:#1f3550;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.vz2 .vf{margin-top:-.4vh}
+@media(max-width:900px){.vz2 .vh2{flex-direction:column;align-items:flex-start}.vz2 .kpis{flex-wrap:wrap}.vz2 .vc.v2{overflow:visible}.vz2 .vl2{overflow:visible}.vz2 .dnw{height:190px}}
 </style>
 </head>
 <body>
@@ -1773,7 +1804,7 @@ function placeHL(){
     return '<button class="hlbtn'+(on?' on':'')+'" data-h="'+i+'" style="top:'+top+'px;height:'+h+'px" title="Sorot baris ini"></button><button class="swbtn" data-sw="1" style="top:'+(top+(h-20)/2)+'px" title="Pindah ke '+sw+'"></button>';
   }).join("");
 }
-window.addEventListener("resize",()=>{ if(DAPPS.indexOf(app)<0){eqTitle();$("ti").innerHTML=APPS[app].title;$("ti").classList.toggle("c3",app==="perubahan");placeHL();} });
+window.addEventListener("resize",()=>{ if(app==="viz")vzFit();if(DAPPS.indexOf(app)<0){eqTitle();$("ti").innerHTML=APPS[app].title;$("ti").classList.toggle("c3",app==="perubahan");placeHL();} });
 function menu(){
   document.querySelectorAll("#mn button").forEach(b=>b.classList.toggle("cur",b.dataset.a===app));
 }
@@ -1934,27 +1965,36 @@ function donutSvg(G,T,col){
   return s+'<text x="100" y="104" text-anchor="middle" class="dnv">'+fmt(T)+'</text><text x="100" y="124" text-anchor="middle" class="dnl">orang</text></svg>';
 }
 const vtc=t=>tcase(String(t)).replace(/\b(Kpu|Ri|Iii|Ii|Iv|Kk|Pdpb|Siak|Wna|Tni|Dpt|Ktp|Nik|Dpk)\b/g,m=>m.toUpperCase());
-function vizCol(a,t,sub,G,col){
+const tx=h=>{const n=parseInt(String(h).slice(1,7),16),r=n>>16,g=(n>>8)&255,b=n&255;return(0.299*r+0.587*g+0.114*b)>165?"#1f3550":"#fff"};
+function vizCol(a,ico,t,sub,G,col){
   const T=G.reduce((s,x)=>s+x.n,0);
-  let h='<div class="vc'+(G.length>5?' dense':'')+'" style="--a:'+a+'"><h2>'+t+'</h2><div class="vt">'+sub+'</div>';
+  let h='<div class="vc v2" style="--a:'+a+'"><div class="ch2"><span class="ib">'+ico+'</span><div><h2>'+t+'</h2><div class="vt">'+sub+'</div></div></div>';
   if(!T)return h+'<div class="vz0">Belum ada data pada triwulan ini.</div></div>';
   h+='<div class="dnw">'+donutSvg(G,T,col)+'</div><div class="vl2">';
   G.forEach((x,i)=>{
-    const c=col(x,i),src=(x.src||[]).map(it=>'<div><span>'+vtc(it[0])+'</span><b>'+fmt(it[1])+'</b></div>').join("");
-    h+='<div class="vr"><span class="d" style="background:'+c+'"></span><span class="k">'+vtc(x.k)+'</span><span class="nn">'+fmt(x.n)+'<small>'+pc(x.n/T*100,1)+'</small></span><div class="bar"><i style="width:'+(x.n/T*100)+'%;background:'+c+'"></i></div>'+(src?'<div class="src">'+src+'</div>':'')+'</div>';
+    const c=col(x,i),ch=(x.src||[]).map(it=>'<span class="chp" style="background:'+c+'24"><span>'+vtc(it[0])+'</span><b>'+fmt(it[1])+'</b></span>').join("");
+    h+='<div class="r2"><div class="rt" style="color:'+c+'"><span class="d" style="background:'+c+'"></span><span class="k">'+vtc(x.k)+'</span><span class="nn">'+fmt(x.n)+'</span><span class="pp" style="background:'+c+';color:'+tx(c)+'">'+pc(x.n/T*100,1)+'</span></div><div class="bar"><i style="width:'+(x.n/T*100)+'%;background:'+c+'"></i></div>'+(ch?'<div class="chs">'+ch+'</div>':'')+'</div>';
   });
   return h+'</div></div>';
 }
+function k2(c,n,l){return '<div class="k2" style="--a:'+c+'"><b>'+n+'</b><span>'+l+'</span></div>'}
 function vizHTML(){
   const B=D.hero.baru.reduce((a,x)=>a+x.n,0),T=D.hero.tms.reduce((a,x)=>a+x.n,0),U=D.hero.ubah.reduce((a,x)=>a+x.n,0);
-  const fade=c=>c;
-  return '<div class="vzp"><div class="vh"><div><h1>Perubahan Data Pemilih Kabupaten Pacitan</h1><div class="vs">Pemutakhiran Data Pemilih Berkelanjutan • '+D.twS+'</div></div><div class="vb">KPU Kabupaten Pacitan</div></div>'+
-  '<div class="sent">Pada '+D.cn+' '+D.y+': <b style="color:#4f8f6a">'+fmt(B)+' orang</b> masuk sebagai pemilih baru, <b style="color:#b06060">'+fmt(T)+' orang</b> dicoret karena tidak memenuhi syarat (TMS), dan <b style="color:#5b7fb0">'+fmt(U)+' data pemilih</b> diperbaiki.</div>'+
+  const lg=(document.getElementById("logo")||{}).src||"";
+  return '<div class="vzp vz2"><div class="vh2"><div class="vbrand">'+(lg?'<img src="'+lg+'" alt="">':'')+'<div><h1>Perubahan Data Pemilih</h1><div class="vs">Kabupaten Pacitan • Pemutakhiran Data Pemilih Berkelanjutan • '+D.twS+'</div></div></div>'+
+  '<div class="kpis">'+k2("#4f9a73","+"+fmt(B),"pemilih baru")+k2("#c06a6a","−"+fmt(T),"pemilih dicoret (TMS)")+k2("#5b84c4",fmt(U),"data diperbaiki")+'</div></div>'+
   '<div class="vzg">'+
-  vizCol("#7fb596","Pemilih Baru","Orang yang baru masuk daftar pemilih",D.hero.baru,(x,i)=>PAL[i%PAL.length])+
-  vizCol("#c58a8a","Pemilih Tidak Memenuhi Syarat (TMS)","Pemilih yang dicoret dari daftar",D.hero.tms,x=>x.c)+
-  vizCol("#7f9fcb","Perbaikan Data Pemilih","Data yang dibetulkan (nama, alamat, dll.)",D.hero.ubah,(x,i)=>PAL[i%PAL.length])+
+  vizCol("#4f9a73","+","Pemilih Baru","Orang yang baru masuk daftar pemilih",D.hero.baru,(x,i)=>PAL[i%PAL.length])+
+  vizCol("#c06a6a","−","Pemilih Tidak Memenuhi Syarat (TMS)","Pemilih yang dicoret dari daftar",D.hero.tms,x=>x.c)+
+  vizCol("#5b84c4","✎","Perbaikan Data Pemilih","Data yang dibetulkan (nama, alamat, dll.)",D.hero.ubah,(x,i)=>PAL[i%PAL.length])+
   '</div><div class="vf">Sumber: Rekapitulasi PDPB KPU Kabupaten Pacitan • '+D.twS+'</div></div>';
+}
+function vzFit(){
+  const r=document.querySelector(".vzp.vz2");if(!r||innerWidth<=900)return;
+  r.style.fontSize="";r.style.removeProperty("--dh");
+  let fs=parseFloat(getComputedStyle(r).fontSize),k=1;
+  const over=()=>[...r.querySelectorAll(".vl2")].some(e=>e.scrollHeight>e.clientHeight+1);
+  for(let i=0;i<30&&fs>7.5&&over();i++){fs*=.95;k*=.93;r.style.fontSize=fs+"px";r.style.setProperty("--dh",Math.max(9,24*k)+"vh")}
 }
 
 /* ===== RANGKUMAN BAHAN RAKOR (statis, TW IV 2026) ===== */
@@ -1981,7 +2021,7 @@ function rakorHTML(){
 if(!(D.y==2026&&/IV$/.test(D.cn))){const b=document.getElementById("rkbtn");if(b)b.hidden=true}
 function showDash(){
   document.body.classList.add("dashmode");document.body.classList.toggle("vzmode",app!=="dash");$("tv").style.display="none";$("dv").style.display="block";
-  $("dv").innerHTML=app==="viz"?vizHTML():app==="rakor"?rakorHTML():dashHTML();menu();
+  $("dv").innerHTML=app==="viz"?vizHTML():app==="rakor"?rakorHTML():dashHTML();menu();if(app==="viz")vzFit();
 }
 $("dv").addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t||t.tagName==="SELECT")return;
