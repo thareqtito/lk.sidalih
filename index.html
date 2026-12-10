@@ -458,8 +458,9 @@ function vRekap(){const k=key(),R=calc(k),first=!prevKey(k),T=tot(R),im=Q().imp,
  GR.forEach(([l,f])=>{if(f=="kk"){b+=`<td class="n g10 gl jm">${fm(S0.kk)}</td>`;return}if(f=="tps"){b+=tpsTd(S0);return}if(f=="pv"){b+=pvTd(S0);return}const c=gc(f);b+=`<td class="n ${c} gl">${fm(T[f].L)}</td><td class="n ${c}">${fm(T[f].P)}</td><td class="n ${c} jm">${fm(T[f].L+T[f].P)}</td>`});
  const st=im?`✅ Data impor: <b>${esc(im.file)}</b> · ${fm(im.rows)} baris · ${im.at}${im.skip?` · ${fm(im.skip)} baris dilewati (kecamatan/kelamin tidak dikenali)`:""}${im.tps&&im.tps[KEC[0]]&&im.tps[KEC[0]].vrl!==undefined?"":" · ⚠ impor ulang file ini agar kolom KK, TPS, dan Pemilih per TPS terisi"}`:"⚠ Belum ada data impor. Kolom KK, TPS, E-KTP, dan Disabilitas masih 0.";
  $("#mn").innerHTML=`<div class="bar"><button class="p" id="imp">📥 Impor Data Pemilih (Excel/CSV)</button><span id="ims" class="m">${st}</span><button class="p" id="smb" style="margin-left:auto" title="Data dari Google Spreadsheet, sinkron dua arah">📋 Rekapitulasi Data Turun Semester II</button></div>
+ <div class="bar"><button class="p" id="rkx0" title="Semua kolom tabel Rekapitulasi PDPB">⬇ Export Excel · Semua Kolom</button><button class="p" id="rkx1" title="Kolom No s.d. Ubah Data, lalu KK s.d. Hasil Triwulan">⬇ Export Excel · No–Ubah Data + KK–Hasil Triwulan</button><span id="rkxm" class="m"></span></div>
  <div class="bar m">Kotak berbingkai kuning = isi manual (bisa tempel kolom dari Excel). KK, TPS, E-KTP & Disabilitas diambil dari file impor; kolom lain otomatis dari menu Perubahan Data Pemilih. ${first?"Triwulan IV 2026 adalah titik awal: PDPB Triwulan Sebelumnya otomatis dari Spreadsheet (sheet REKAPITULASI, kolom G dan H). "+pvTxt():"PDPB Triwulan Sebelumnya otomatis dari Hasil triwulan lalu."} Selisih ≠ 0 berarti belum sama dengan SIDALIH.<br><small>KK = NKK berbeda per kecamatan. TPS = jumlah TPS yang berbeda per kecamatan (TPS yang muncul berulang dihitung 1). Lokasi Khusus = nomor TPS 3 digit berawalan 9 (901, 902, dst.), selain itu Reguler. Jumlah = Reguler + Lokasi Khusus. Pemilih per TPS = jumlah pemilih (L dan P) pada TPS Reguler dan Lokasi Khusus.</small></div>
- <div class="w" style="max-height:calc(100vh - 280px)"><table id="rk">${h1}</tr>${h2}</tr>${h3}</tr>${b}</tr></table></div>`;}
+ <div class="w" style="max-height:calc(100vh - 280px)"><table id="rk">${h1}</tr>${h2}</tr>${h3}</tr>${b}</tr></table></div>`;$("#rkx0").onclick=()=>rkXl(0);$("#rkx1").onclick=()=>rkXl(1);}
 /* ---------- MENU 3 ---------- */
 const bars=(items,c1,c2)=>{const mx=Math.max(1,...items.map(i=>i[1]));return items.map(([l,v])=>`<div class="br"><span>${l}</span><i style="width:${v/mx*60}%;background:linear-gradient(90deg,${c1},${c2})"></i><span>${fm(v)}</span></div>`).join("")};
 const PAL=["#16a34a","#2563eb","#d97706","#db2777","#0d9488","#7c3aed","#dc2626","#64748b"],esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),pc=(a,b)=>b?(a/b*100).toFixed(1).replace(".",",")+"%":"0%";
@@ -980,6 +981,43 @@ async function anExport(all){
   if(m)m.textContent=`✅ ${fm(n)} baris diekspor`;
  }catch(x){if(m)m.textContent="Gagal ekspor: "+(x.message||x)}
 }
+
+/* ---------- EXPORT EXCEL REKAPITULASI PDPB (warna mengikuti tampilan tabel) ---------- */
+async function rkXl(mode){const m=$("#rkxm");if(m)m.textContent="⏳ Menyusun file Excel…";
+ try{await xl();const tb=$("#rk");if(!tb)throw new Error("Tabel belum tampil");
+  /* kunci tiap kolom tabel, sesuai urutan di vRekap */
+  const K=["no","kec","desa"];G.forEach(g=>{if(g[1]=="hasil")K.push("kk");for(let i=0;i<3;i++)K.push(g[1]);if(g[1]=="sid"){for(let i=0;i<3;i++)K.push("tps");for(let i=0;i<9;i++)K.push("pv")}});
+  const OK2=new Set(["no","kec","desa","prev","baru","t1","t2","t3","t4","t5","t6","t7","t8","tms","ubah","kk","hasil"]),keep=[];K.forEach((k,i)=>{if(mode==0||OK2.has(k))keep.push(i)});
+  const rows=[...tb.rows],grid=rows.map(()=>[]);
+  rows.forEach((tr,r)=>{let c=0;[...tr.cells].forEach(cell=>{while(grid[r][c])c++;const rs=cell.rowSpan||1,cs=cell.colSpan||1;for(let y=0;y<rs;y++)for(let x=0;x<cs;x++)if(grid[r+y])grid[r+y][c+x]={cell,r,c,rs,cs};c+=cs})});
+  const argb=css=>{const q=String(css).match(/rgba?\(([^)]+)\)/);if(!q)return null;const p=q[1].split(/[ ,\/]+/).filter(Boolean).map(Number),a=p.length>3?p[3]:1;if(a===0)return null;const f=v=>Math.round(v*a+255*(1-a)).toString(16).padStart(2,"0").toUpperCase();return"FF"+f(p[0])+f(p[1])+f(p[2])};
+  const wb=new ExcelJS.Workbook();wb.creator="TandhaData";wb.created=new Date();
+  const ws=wb.addWorksheet("Rekapitulasi PDPB",{views:[{showGridLines:false,state:"frozen",xSplit:2,ySplit:3+rows.filter(tr=>tr.querySelector("th")).length}]});
+  const OFF=3,idx=new Map();keep.forEach((c,i)=>idx.set(c,i+1));const NC=keep.length;
+  const tw=`TRIWULAN ${S.t} TAHUN ${S.y}`;
+  ws.mergeCells(1,1,1,Math.min(NC,12));ws.mergeCells(2,1,2,Math.min(NC,12));
+  const t1=ws.getCell(1,1),t2=ws.getCell(2,1);t1.value="REKAPITULASI PEMUTAKHIRAN DATA PEMILIH BERKELANJUTAN (PDPB)";t2.value="KPU KABUPATEN PACITAN • "+tw;
+  t1.font={name:"Arial",size:13,bold:true};t2.font={name:"Arial",size:11,bold:true};t1.alignment=t2.alignment={horizontal:"left",vertical:"middle"};
+  const thin={style:"thin",color:{argb:"FF9CA3AF"}},thick={style:"medium",color:{argb:"FF1B2433"}};
+  const done=new Set();
+  rows.forEach((tr,r)=>{const isH=!!tr.querySelector("th"),isT=tr.classList.contains("tot");
+   keep.forEach(c=>{const g=grid[r][c];if(!g||g.r!==r||g.c!==c)return;const key=r+"_"+c;if(done.has(key))return;done.add(key);
+    const cell=g.cell,cs=getComputedStyle(cell),c0=idx.get(c);let c1=c0;for(let x=1;x<g.cs;x++)if(idx.has(c+x))c1=idx.get(c+x);
+    const r0=OFF+r+1,r1=r0+g.rs-1;if(g.rs>1||c1>c0)ws.mergeCells(r0,c0,r1,c1);
+    const inp=cell.querySelector("input"),raw=(inp?inp.value:cell.textContent).replace(/\s+/g," ").trim(),isNum=!isH&&(cell.classList.contains("n")||K[c]=="no"||K[c]=="desa"||cell.classList.contains("c")||!!inp)&&/^-?[\d.]+(,\d+)?$/.test(raw);
+    const wc=ws.getCell(r0,c0);wc.value=isNum?Number(raw.replace(/\./g,"").replace(",",".")):raw;if(isNum&&!K[c].match(/^(no|desa)$/))wc.numFmt="#,##0";
+    const bg=argb(cs.backgroundColor);if(bg)wc.fill={type:"pattern",pattern:"solid",fgColor:{argb:bg}};
+    wc.font={name:"Arial",size:10,bold:isH||isT||cs.fontWeight>=600||!!cell.querySelector("b"),color:{argb:argb(cs.color)||"FF000000"}};
+    wc.alignment={horizontal:isH||K[c]=="no"||K[c]=="desa"?"center":isNum?"right":"left",vertical:"middle",wrapText:isH};
+    for(let y=r0;y<=r1;y++)for(let x=c0;x<=c1;x++){const q=ws.getCell(y,x);q.border={top:thin,left:thin,bottom:thin,right:x==c1&&K[c+(g.cs-1)]=="desa"?thick:thin};if(!q.fill&&bg)q.fill=wc.fill}
+   })});
+  ws.getColumn(1).width=6;if(NC>1)ws.getColumn(2).width=20;for(let i=3;i<=NC;i++)ws.getColumn(i).width=11;
+  keep.forEach((c,i)=>{if(K[c]=="pv")ws.getColumn(i+1).width=9;if(K[c]=="kk")ws.getColumn(i+1).width=12});
+  rows.forEach((tr,r)=>{const isH=!!tr.querySelector("th");ws.getRow(OFF+r+1).height=isH?(r==0?30:20):20});
+  ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};
+  const buf=await wb.xlsx.writeBuffer(),name=`Rekapitulasi_PDPB_${S.y}_TW-${S.t}_${mode==0?"Semua_Kolom":"No-UbahData_KK-HasilTriwulan"}.xlsx`,b=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000);log("Ekspor",name);if(m)m.textContent="✅ "+name;
+ }catch(x){if(m)m.textContent="❌ Gagal ekspor: "+(x.message||x)}}
 const V={bak:vBak,data:vData,rekap:vRekap,dash:vDash,ext:vExt,an:vAn,log:vLog,exp:vExp};
 function dzAnim(){try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;document.querySelectorAll(".dz .dz-big,.dz .dz-n2,.dz .dz-n,.dz .dz-n3,.dz .dz-gnum,.dz .dz-gtot b").forEach(e=>{const t=e.firstChild;if(!t||t.nodeType!=3)return;const m=t.nodeValue.match(/^(\s*)([\d.]+)(.*)$/s);if(!m||!/^\d{1,3}(\.\d{3})*$|^\d+$/.test(m[2]))return;const v=+m[2].replace(/\./g,"");if(!v)return;const t0=performance.now(),d=Math.min(1100,450+Math.sqrt(v)*10),f=n=>{if(!t.parentNode)return;const p=Math.min(1,(n-t0)/d),x=Math.round(v*(1-Math.pow(1-p,3)));t.nodeValue=m[1]+fm(x)+m[3];if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}catch(e){}}
 const _vd=vDash;V.dash=function(){_vd();dzAnim()};
