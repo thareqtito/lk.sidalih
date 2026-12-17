@@ -72,6 +72,8 @@ body.nl header,body.nl nav,body.nl main,body.nl #shell{display:none}
 .g5{--l:#f5f3ff;--h:#c4b5fd}.g6{--l:#fff4e6;--h:#fdba74}.g7{--l:#effcf9;--h:#5eead4}.g8{--l:#f0f9ff;--h:#7dd3fc}.g9{--l:#fdf2f8;--h:#f9a8d4}
 #rk td.jm{background:var(--h);font-weight:700}
 #rk tr.tot td[class*=" g"]{background:var(--l)}#rk tr.tot td.jm{background:var(--h)}
+.xbt.nik{margin-top:6px}.bnk{background:#fff7ed;color:#9a3412;border:1.5px solid #fdba74;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}.bnk:hover{background:#ffedd5}
+#nkm{position:fixed;inset:0;z-index:3000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center}#nkm .bx{background:#fff;border-radius:16px;max-width:460px;width:92%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}#nkm h3{margin:0 0 8px;font-size:18px;color:#9a3412}#nkm ul{margin:8px 0 12px;padding-left:20px;font-size:13px;color:#334155}#nkm label{display:block;font-size:12px;font-weight:700;margin:8px 0 3px}#nkm input[type=text],#nkm input[type=password]{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}#nkm .ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px;font-weight:600}#nkm .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#nkm .em{color:#b91c1c;font-size:13px;margin-top:8px;min-height:18px}
 .xg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;margin-top:12px}.xc{display:flex;gap:14px;border:1px solid var(--b);border-radius:14px;padding:16px;background:#fff}
 .xi{font-size:30px;width:54px;height:54px;border-radius:14px;background:#dff3f0;display:grid;place-items:center;flex:none}.xb{flex:1}.xb>b{font-size:16px;color:var(--p)}.xb .bar{margin:10px 0 0}
 .hero{position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(8,58,66,.28)}
@@ -1349,8 +1351,8 @@ async function pdfTable(D,rows,sc,tot,pg,o){
 function vExp(){const n2=Q().rows.filter(r=>r.some(v=>v!=="")).length,np=PM?KEC.reduce((a,n)=>a+PM[n].length,0):0,bx=(x,l)=>`<button class="p" data-x="${x}">${l}</button>`;
  const card=(ic,t,d,btns,extra="")=>`<div class="xc"><div class="xi">${ic}</div><div class="xb"><b>${t}</b><div class="m">${d}</div>${extra}<div class="bar">${btns}</div></div></div>`;
  $("#mn").innerHTML=`<div class="bar m">Dokumen dibuat untuk <b>${TWT()}</b> (mengikuti pilihan Tahun dan Triwulan di atas). <span id="exs"></span></div><div class="xg">`+
- card("📋","A-Daftar Pemilih Berkelanjutan","Sumber: file Impor Data Pemilih. NKK/NIK tidak dicantumkan dan tanggal lahir disensor. Diurutkan nama A-Z.",``,xform("pk",`<div id="ims" class="ss ${np?"ok":"er"}" style="margin-top:8px;display:inline-block">${np?"✓ "+fnum(np)+" baris data impor siap diekspor":"⚠ Belum ada data impor di memori. Impor file data pemilih (CSV/Excel) dulu; perlu diulang setiap halaman dibuka ulang."}</div>`))+
- card("🔄","A-Daftar Perubahan Pemilih-PDPB",`Sumber: menu Perubahan Data Pemilih (${fnum(n2)} baris). Diurutkan nama A-Z. NKK dan NIK hanya 6 digit awal, sisanya *.`,``,xform("pq",""))+
+ card("📋","A-Daftar Pemilih Berkelanjutan","Sumber: file Impor Data Pemilih. NKK dan NIK hanya 6 digit awal, sisanya *; tanggal lahir disensor. Diurutkan nama A-Z. Tombol 🔓 NIK Lengkap menampilkan NKK dan NIK utuh (perlu verifikasi password).",``,xform("pk",`<div id="ims" class="ss ${np?"ok":"er"}" style="margin-top:8px;display:inline-block">${np?"✓ "+fnum(np)+" baris data impor siap diekspor":"⚠ Belum ada data impor di memori. Impor file data pemilih (CSV/Excel) dulu; perlu diulang setiap halaman dibuka ulang."}</div>`))+
+ card("🔄","A-Daftar Perubahan Pemilih-PDPB",`Sumber: menu Perubahan Data Pemilih (${fnum(n2)} baris). Diurutkan nama A-Z. NKK dan NIK hanya 6 digit awal, sisanya *. Tombol 🔓 NIK Lengkap menampilkan NKK dan NIK utuh (perlu verifikasi password).`,``,xform("pq",""))+
  card("📊","Model A-Rekap Perubahan Kabko-PDPB","Pemilih Baru, TMS, dan Perubahan Data per kecamatan (dari Rekapitulasi PDPB).",bx("rp-x","⬇ Excel"))+
  card("🗂️","Model A-Rekap Kabko-PDPB","Jumlah pemilih L, P, dan L+P per kecamatan (dari Hasil Triwulan).",bx("rk-x","⬇ Excel"))+"</div>";fillDs("kpb");fillDs("kpp")}
 const PAPER={pk:"A4",pq:"A4"};
@@ -1359,7 +1361,7 @@ function expAgg(kind){const M=new Map(),add=(k,d,g)=>{if(!M.has(k))M.set(k,new M
  else Q().rows.forEach(r=>{if(!r.some(v=>v!==""&&v!=null))return;const kn=KEC.find(n=>n.toUpperCase()==String(r[17]||"").trim().toUpperCase())||"(TANPA KECAMATAN)";add(kn,String(r[16]||"").trim()||"(TANPA DESA)",r[7])});return M}
 const sum3=(it)=>{let a=[0,0,0];for(const x of it){a[0]+=x[0];a[1]+=x[1];a[2]+=x[2]}return a};
 function xform(kind,extra){const M=expAgg(kind),ks=[...M.keys()],tot=sum3(ks.flatMap(k=>[...M.get(k).values()])),id=kind=="pk"?"kpb":"kpp",ds=kind=="pk"?"kdb":"kdp";
- return `<div class="xf"><label for="${id}">Kecamatan</label><select id="${id}"><option value="*">SEMUA KECAMATAN (${fnum(tot[2])})</option>${KEC.filter(n=>M.has(n)).concat(ks.filter(n=>!KEC.includes(n))).map(n=>`<option value="${n}">${n.toUpperCase()} (${fnum(sum3(M.get(n).values())[2])})</option>`).join("")}</select><label for="${ds}">Desa/Kelurahan</label><select id="${ds}"></select><label>Ukuran kertas (PDF)</label><div class="seg" data-seg="${kind}"><button data-z="${kind}:A4" class="on">A4</button><button data-z="${kind}:F4">F4 / Folio</button></div><div class="xsum" id="xs-${kind}"></div><div class="xbt"><button class="bpdf" data-x="${kind}-p">📄 Export as PDF</button><button class="bxl" data-x="${kind}-x">📊 Export as Excel</button>${kind=="pk"?`<button class="bim" id="imp">📥 Impor Data Pemilih</button>`:""}</div>${extra}</div>`}
+ return `<div class="xf"><label for="${id}">Kecamatan</label><select id="${id}"><option value="*">SEMUA KECAMATAN (${fnum(tot[2])})</option>${KEC.filter(n=>M.has(n)).concat(ks.filter(n=>!KEC.includes(n))).map(n=>`<option value="${n}">${n.toUpperCase()} (${fnum(sum3(M.get(n).values())[2])})</option>`).join("")}</select><label for="${ds}">Desa/Kelurahan</label><select id="${ds}"></select><label>Ukuran kertas (PDF)</label><div class="seg" data-seg="${kind}"><button data-z="${kind}:A4" class="on">A4</button><button data-z="${kind}:F4">F4 / Folio</button></div><div class="xsum" id="xs-${kind}"></div><div class="xbt"><button class="bpdf" data-x="${kind}-p">📄 Export as PDF</button><button class="bxl" data-x="${kind}-x">📊 Export as Excel</button>${kind=="pk"?`<button class="bim" id="imp">📥 Impor Data Pemilih</button>`:""}</div><div class="xbt nik"><button class="bnk" data-x="${kind}-pn" title="NIK dan No KK ditampilkan utuh. Perlu verifikasi password.">🔓 PDF · NIK Lengkap</button><button class="bnk" data-x="${kind}-xn" title="NIK dan No KK ditampilkan utuh. Perlu verifikasi password.">🔓 Excel · NIK Lengkap</button></div>${extra}</div>`}
 function xupd(kind){const e=document.getElementById(kind=="pk"?"xs-pk":"xs-pq");if(!e)return;const M=expAgg(kind),kv=$(kind=="pk"?"#kpb":"#kpp").value,dv=$(kind=="pk"?"#kdb":"#kdp").value;let a,sh;if(kv=="*"){const ks=[...M.keys()];a=sum3(ks.flatMap(k=>[...M.get(k).values()]));sh=ks.length}else{const m=M.get(kv)||new Map();if(dv=="*"){a=sum3(m.values());sh=m.size}else{a=m.get(dv)||[0,0,0];sh=1}}
  e.innerHTML=a[2]?`Akan diekspor <b>${fnum(a[2])}</b> pemilih/baris (L <b>${fnum(a[0])}</b> · P <b>${fnum(a[1])}</b>) dalam 1 file, <b>${sh}</b> sheet/bagian (1 per ${kv=="*"?"kecamatan":dv=="*"?"desa/kelurahan":"desa"}).`:(kind=="pk"?"Belum ada data impor.":"Belum ada data Perubahan Data Pemilih.")}
 function fillDs(id){const e=document.getElementById(id);if(!e)return;const kind=id=="kpb"?"pk":"pq",t=document.getElementById(id=="kpb"?"kdb":"kdp");if(!t)return;const v=e.value,M=expAgg(kind),q=x=>String(x).replace(/"/g,"&quot;");const m=v=="*"?new Map():(M.get(v)||new Map()),L=[...m.keys()].sort(COL);t.disabled=v=="*";t.innerHTML=`<option value="*">Semua Desa/Kelurahan (${v=="*"?KEC.length&&[...M.values()].reduce((a,x)=>a+x.size,0):L.length})</option>`+L.map(d=>`<option value="${q(d)}">${q(d).toUpperCase()} (${fnum(m.get(d)[2])})</option>`).join("");xupd(kind)}
@@ -1377,25 +1379,41 @@ function openPleno(){closePleno();let h=document.getElementById("plt").textConte
  try{const p=w.requestFullscreen&&w.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}document.addEventListener("fullscreenchange",plFs)}
 function plFs(){if(!document.fullscreenElement&&PLO)closePleno()}
 function closePleno(){if(!PLO)return;document.removeEventListener("fullscreenchange",plFs);const w=PLO;PLO=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});w.remove()}
+
+/* ===== GERBANG KEAMANAN EXPORT NIK LENGKAP: verifikasi ulang password, persetujuan, dan tercatat di Audit Log ===== */
+function nikGate(){return new Promise(res=>{
+ document.getElementById("nkm")?.remove();const d=document.createElement("div");d.id="nkm";
+ d.innerHTML=`<div class="bx" role="dialog" aria-modal="true"><h3>🔓 Export dengan NIK lengkap</h3><div style="font-size:13px;color:#334155">NIK dan No KK akan tampil <b>utuh (tanpa bintang)</b> di file hasil export. Itu adalah data pribadi yang dilindungi (UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi).</div><ul><li>File hanya dibuat di komputer ini, tidak dikirim ke mana pun.</li><li>Jangan kirim lewat WhatsApp/email pribadi atau simpan di flashdisk tanpa pengaman.</li><li>Hapus file dari folder Unduhan setelah dipakai.</li><li>Aktivitas ini dicatat di Audit Log atas nama Anda.</li></ul><label for="nku">Username</label><input type="text" id="nku" autocomplete="username" value="${(document.getElementById("lu")?.value||"").replace(/"/g,"&quot;")}"><label for="nkp">Password Anda (verifikasi ulang)</label><input type="password" id="nkp" autocomplete="current-password"><label class="ck"><input type="checkbox" id="nkc"><span>Saya memahami dan akan menjaga kerahasiaan file ini.</span></label><div class="em" id="nke"></div><div class="ft"><button id="nkx">Batal</button><button class="p" id="nko">Verifikasi &amp; Export</button></div></div>`;
+ document.body.appendChild(d);const E=id=>document.getElementById(id),close=v=>{d.remove();res(v)};
+ setTimeout(()=>E(E("nku").value?"nkp":"nku").focus(),50);
+ E("nkx").onclick=()=>close(false);d.onclick=e=>{if(e.target===d)close(false)};d.onkeydown=e=>{if(e.key=="Escape")close(false);if(e.key=="Enter")E("nko").click()};
+ E("nko").onclick=async()=>{const u=E("nku").value.trim(),p=E("nkp").value,m=E("nke");if(!E("nkc").checked)return m.textContent="Centang pernyataan di atas dulu.";if(!u||!p)return m.textContent="Isi username dan password.";
+  E("nko").disabled=true;m.style.color="#475569";m.textContent="⏳ Memverifikasi…";
+  try{const c=cfg(),r=await fetch(c.url,{method:"POST",body:JSON.stringify({a:"login",u,p})}),j=await r.json();if(!j.ok)throw new Error(j.err||"Password salah");
+   fetch(c.url,{method:"POST",body:JSON.stringify({a:"out",s:j.s})}).catch(()=>{});
+   if(j.u!==USER)throw new Error("Akun tidak sama dengan akun yang sedang masuk.");
+   E("nkp").value="";close(true)}catch(x){m.style.color="#b91c1c";m.textContent="❌ "+(x.message||x);E("nko").disabled=false;E("nkp").value="";E("nkp").focus()}}})}
 async function runExp(c){const st=m=>{const e=$("#exs");if(e)e.textContent=m},XT="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",sf=`${S.y}_TW-${S.t}`;
  const dl=(d,name,t)=>{const b=d instanceof Blob?d:new Blob([d],{type:t}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),120000);log("Ekspor",name)};
- try{const[k,f]=c.split("-");
+ try{let[k,f]=c.split("-");const FULL=f=="pn"||f=="xn";if(FULL){f=f[0];if(!(k=="pk"||k=="pq")||!(await nikGate())){st("Export NIK lengkap dibatalkan.");return}}
+  const fz=(r,i)=>String(r[12]||"").split("\u0001")[i]||"",pl=v=>String(v==null?"":v).trim();
   if(k=="pk"||k=="pq"){const kv=$(k=="pk"?"#kpb":"#kpp").value,dv=$(k=="pk"?"#kdb":"#kdp").value,all=kv=="*",U=all?"SEMUA_KECAMATAN":kv.toUpperCase(),UU=kv.toUpperCase(),byN=(i)=>(a,b)=>COL(a[i],b[i]),secs=[];let tot=0;
    if(k=="pk"){if(!PM)return alert("Impor dulu file Data Pemilih dengan tombol 📥 Impor Data Pemilih.");
-    const bd=rs=>{rs=rs.slice().sort(byN(1));const lk=rs.filter(r=>String(r[4]).toUpperCase()=="L").length;return{rows:rs.map((r,i)=>[i+1,r[10]||"",r[11]||"",r[1],r[2],TGL,r[3],r[4],r[5],p3(r[6]),p3(r[7]),r[8],""]),tot:[rs.length,lk,rs.length-lk]}};
+    const bd=rs=>{rs=rs.slice().sort(byN(1));const lk=rs.filter(r=>String(r[4]).toUpperCase()=="L").length;return{rows:rs.map((r,i)=>[i+1,(FULL?fz(r,1):r[10])||"",(FULL?fz(r,2):r[11])||"",r[1],r[2],TGL,r[3],r[4],r[5],p3(r[6]),p3(r[7]),r[8],""]),tot:[rs.length,lk,rs.length-lk]}};
     if(all)KEC.forEach(n=>{if(PM[n].length)secs.push({name:n.toUpperCase(),...bd(PM[n])})});
     else{const G=new Map();PM[kv].forEach(r=>{const d=r[0]||"(TANPA DESA)";if(dv!="*"&&d!=dv)return;if(!G.has(d))G.set(d,[]);G.get(d).push(r)});[...G.keys()].sort(COL).forEach(d=>secs.push({name:d,desa:d,...bd(G.get(d))}))}}
-   else{const nz=v=>String(v==null?"":v).trim().toUpperCase(),A=Q().rows.filter(r=>r.some(v=>v!==""&&v!=null)),bd=rs=>({rows:rs.slice().sort(byN(3)).map((r,i)=>[i+1,mask(r[1]),mask(r[2]),r[3],r[4],TGL,r[6],r[7],r[8],p3(r[9]),p3(r[10]),r[11],r[12],r[13]]),tot:null});
+   else{const nz=v=>String(v==null?"":v).trim().toUpperCase(),A=Q().rows.filter(r=>r.some(v=>v!==""&&v!=null)),bd=rs=>({rows:rs.slice().sort(byN(3)).map((r,i)=>[i+1,FULL?pl(r[1]):mask(r[1]),FULL?pl(r[2]):mask(r[2]),r[3],r[4],TGL,r[6],r[7],r[8],p3(r[9]),p3(r[10]),r[11],r[12],r[13]]),tot:null});
     if(all){const kn=KEC.map(n=>n.toUpperCase());KEC.forEach(n=>{const rs=A.filter(r=>nz(r[17])==n.toUpperCase());if(rs.length)secs.push({name:n.toUpperCase(),...bd(rs)})});const lain=A.filter(r=>!kn.includes(nz(r[17])));if(lain.length)secs.push({name:"(TANPA KECAMATAN)",...bd(lain)})}
     else{const G=new Map();A.filter(r=>nz(r[17])==UU).forEach(r=>{const d=String(r[16]||"").trim()||"(TANPA DESA)";if(dv!="*"&&d!=dv)return;if(!G.has(d))G.set(d,[]);G.get(d).push(r)});[...G.keys()].sort(COL).forEach(d=>secs.push({name:d,desa:d,...bd(G.get(d))}))}}
    secs.forEach(x=>tot+=x.rows.length);if(!tot)return alert(k=="pk"?"Tidak ada data impor untuk pilihan ini.":"Belum ada data Perubahan Data Pemilih untuk pilihan ini.");
    if(tot>150000&&!confirm(`Data besar (${fnum(tot)} baris). Proses bisa beberapa menit dan memakai banyak memori; jika browser macet, pilih per kecamatan. Lanjutkan?`))return;
-   const D=k=="pk"?D3:D4,nm=(k=="pk"?"A-Daftar_Pemilih_Berkelanjutan_":"A-Daftar_Perubahan_Pemilih-PDPB_")+U+(!all&&dv!="*"?"_"+dv.replace(/[^\w\-]+/g,"_"):"")+"_"+sf,sc=all?"":UU;let done=0;secs.forEach(x=>{if(!x.kec)x.kec=all?x.name:UU});
+   const D=k=="pk"?D3:D4,nm=(k=="pk"?"A-Daftar_Pemilih_Berkelanjutan_":"A-Daftar_Perubahan_Pemilih-PDPB_")+U+(!all&&dv!="*"?"_"+dv.replace(/[^\w\-]+/g,"_"):"")+"_"+sf+(FULL?"_NIK-LENGKAP":""),sc=all?"":UU;let done=0;secs.forEach(x=>{if(!x.kec)x.kec=all?x.name:UU});
+   if(FULL)log("Ekspor NIK Lengkap",`${nm} · ${fnum(tot)} baris · ${f=="p"?"PDF":"Excel"}`);
    if(f=="p"){st(`⏳ Menyusun ${secs.length} bagian…`);await tick();dl(await pdfTable(D,null,sc,null,i=>st(`⏳ ${fnum(i)} dari ${fnum(tot)} baris…`),{secs:secs.map(x=>({desa:x.desa,kec:x.kec,rows:x.rows,tot:x.tot})),paper:PAPER[k]}),nm+".pdf")}
    else{await xl();const wb=new ExcelJS.Workbook();for(const x of secs){st(`⏳ ${x.name}: ${fnum(done)} dari ${fnum(tot)} baris…`);await tick();await xlTable(D,x.rows,x.kec,x.tot,null,{wb,name:x.name,desa:x.desa||"SEMUA"});done+=x.rows.length}
     st("⏳ Menyimpan file Excel…");await tick();dl(new Blob([await wb.xlsx.writeBuffer()],{type:XT}),nm+".xlsx",XT)}}
   else dl(await xlRekap(k=="rp"?3:4),(k=="rp"?"Model_A-Rekap_Perubahan_Kabko-PDPB_":"Model_A-Rekap_Kabko-PDPB_")+sf+".xlsx",XT);
-  st("✅ Selesai. Periksa folder Unduhan.")}catch(x){st("❌ "+(x.message||x))}}
+  st(FULL?"✅ Selesai. File ini berisi NIK LENGKAP: jaga kerahasiaannya dan hapus dari Unduhan setelah dipakai.":"✅ Selesai. Periksa folder Unduhan.")}catch(x){st("❌ "+(x.message||x))}}
 
 /* ===== RINCIAN PERUBAHAN DATA (Word & PDF sesuai template) ===== */
 function detailData(){const A=an(),sc=m=>[...m.values()].reduce((a,b)=>a+b,0),sr=m=>[...m.entries()].sort((a,b)=>b[1]-a[1]);
@@ -1832,8 +1850,6 @@ body.vzmode{background:radial-gradient(1200px 600px at 8% -10%,#e3f0ff 0,transpa
   <button data-a="perubahan" title="Rekapitulasi Perubahan Pemilih">&#128257;</button>
   <button data-a="rekap" title="Rekapitulasi Pemilih (L/P)">&#128203;</button>
   <button data-a="dash" title="Dashboard Analitik Perubahan">&#128202;</button>
-  <button data-a="viz" title="Ringkasan Grafis (satu halaman)">&#127849;</button>
-  <button data-a="rakor" id="rkbtn" title="Hasil Koordinasi dengan Bawaslu">&#128221;</button>
 </div>
 <script>
 const D=/*PLDATA*/null;const KEC=D.kec;
